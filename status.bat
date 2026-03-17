@@ -1,5 +1,4 @@
 @echo off
-:: Статус всех сервисов (не требует админа)
-set SCRIPT=%~dp0manage.py
-python "%SCRIPT%" status
+set PATH=%USERPROFILE%\AppData\Local\Programs\Python\Python312;%PATH%
+python "%~dp0manage.py" status
 pause

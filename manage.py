@@ -22,9 +22,18 @@ def load_services():
 def run_nssm(*args, check=False):
     """Запускает NSSM и возвращает результат."""
     cmd = [NSSM] + list(args)
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    result = subprocess.run(cmd, capture_output=True)
+    # NSSM выводит UTF-16, декодируем и убираем лишние пробелы
+    try:
+        result.stdout_text = result.stdout.decode('utf-16-le').strip()
+    except (UnicodeDecodeError, ValueError):
+        result.stdout_text = result.stdout.decode('utf-8', errors='replace').strip()
+    try:
+        result.stderr_text = result.stderr.decode('utf-16-le').strip()
+    except (UnicodeDecodeError, ValueError):
+        result.stderr_text = result.stderr.decode('utf-8', errors='replace').strip()
     if check and result.returncode != 0:
-        print(f"  NSSM ошибка: {result.stderr.strip() or result.stdout.strip()}")
+        print(f"  NSSM ошибка: {result.stderr_text or result.stdout_text}")
     return result
 
 
@@ -59,9 +68,9 @@ def install_services():
         run_nssm("remove", name, "confirm")
 
         # Устанавливаем
-        result = run_nssm("install", name, python_path, f'-u "{script_path}"')
+        result = run_nssm("install", name, python_path, f"-u {script_path}")
         if result.returncode != 0:
-            print(f"  ERROR: Не удалось установить: {result.stderr.strip()}")
+            print(f"  ERROR: Не удалось установить: {result.stderr_text}")
             continue
 
         # Настраиваем
@@ -83,17 +92,18 @@ def install_services():
         run_nssm("set", name, "AppExit", "Default", "Restart")
         run_nssm("set", name, "AppRestartDelay", "5000")  # 5 секунд
 
-        # Переменные окружения
+        # Переменные окружения (NSSM требует каждую через отдельный вызов или через \0)
         if env_vars:
-            env_str = " ".join([f"{k}={v}" for k, v in env_vars.items()])
-            run_nssm("set", name, "AppEnvironmentExtra", env_str)
+            # NSSM AppEnvironmentExtra принимает multistring: KEY=VAL\0KEY=VAL\0
+            parts = [f"{k}={v}" for k, v in env_vars.items()]
+            run_nssm("set", name, "AppEnvironmentExtra", *parts)
 
         # Запускаем
         result = run_nssm("start", name)
         if result.returncode == 0:
             print(f"  OK: Установлен и запущен")
         else:
-            print(f"  WARN: Установлен, но не запустился: {result.stderr.strip()}")
+            print(f"  WARN: Установлен, но не запустился: {result.stderr_text}")
 
         print()
 
@@ -126,7 +136,7 @@ def status_services():
         name = svc["name"]
         description = svc.get("description", "")
         result = run_nssm("status", name)
-        status = result.stdout.strip()
+        status = result.stdout_text
 
         if "SERVICE_RUNNING" in status:
             status_text = "РАБОТАЕТ"

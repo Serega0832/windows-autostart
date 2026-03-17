@@ -6,7 +6,8 @@
     "script": "bot.py",
     "workdir": "C:\\projects\\whisk_cookie_bot",
     "env": {
-      "NO_PROXY": "localhost,127.0.0.1"
+      "NO_PROXY": "localhost,127.0.0.1",
+      "PYTHONIOENCODING": "utf-8"
     }
   },
   {
@@ -19,7 +20,9 @@
       "HTTPS_PROXY": "http://127.0.0.1:10809",
       "HTTP_PROXY": "http://127.0.0.1:10809",
       "NO_PROXY": "localhost,127.0.0.1",
-      "PROJECT_ROOT": "C:\\projects"
+      "PROJECT_ROOT": "C:\\projects",
+      "PYTHONIOENCODING": "utf-8",
+      "APPDATA": "C:\\Users\\1\\AppData\\Roaming"
     }
   }
 ]
