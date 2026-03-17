@@ -1,0 +1,25 @@
+[
+  {
+    "name": "WhiskCookieBot",
+    "description": "Обновление кук Whisk каждый час",
+    "python": "venv\\Scripts\\python.exe",
+    "script": "bot.py",
+    "workdir": "C:\\projects\\whisk_cookie_bot",
+    "env": {
+      "NO_PROXY": "localhost,127.0.0.1"
+    }
+  },
+  {
+    "name": "ClaudeTelegramBot",
+    "description": "Telegram бот для управления Claude Code",
+    "python": "venv\\Scripts\\python.exe",
+    "script": "simple_bot.py",
+    "workdir": "C:\\projects\\claude-telegram-bot",
+    "env": {
+      "HTTPS_PROXY": "http://127.0.0.1:10809",
+      "HTTP_PROXY": "http://127.0.0.1:10809",
+      "NO_PROXY": "localhost,127.0.0.1",
+      "PROJECT_ROOT": "C:\\projects"
+    }
+  }
+]
